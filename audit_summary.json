@@ -1,0 +1,8 @@
+{
+    "rows_before": 810,
+    "duplicates_removed": 10,
+    "values_clipped": 25,
+    "missing_filled": 179,
+    "at_risk_percent": 27.0,
+    "rows_after": 800
+}

@@ -58,31 +58,3 @@ streamlit run app/gui_dashboard.py
 Best model: Logistic Regression. With the cost-based threshold (0.15) on the test set:
 recall 0.98, precision 0.65 (1 at-risk student missed, 23 extra warnings).
 
-## Viva Notes
-
-**Why StratifiedKFold instead of plain KFold?**
-Only ~27% of students are at risk. Plain KFold can, by chance, make a fold with very few
-at-risk students, so the scores jump around. StratifiedKFold keeps ~27% at-risk in every fold,
-so each fold is a fair test.
-
-**Why is scaling inside the Pipeline?**
-If we scale the full data first, the scaler sees the mean and std of the validation/test rows too.
-That is data leakage: the model gets a small hint about data it should not have seen.
-Inside a Pipeline the scaler is fitted only on the training part of each fold.
-(Decision Tree and Naive Bayes don't need scaling; Logistic Regression and KNN do.)
-
-**Why not accuracy alone?**
-A model that says "not at risk" for everyone gets ~73% accuracy and catches nobody.
-Recall tells us how many at-risk students we actually caught; F1 balances recall and precision.
-
-**Recall vs false positives (the threshold)**
-Cost = FN x 5 + FP x 1, because missing a struggling student is worse than an extra warning.
-Lower threshold: more students flagged, higher recall, but more false alarms.
-Higher threshold: fewer warnings, but more at-risk students missed.
-The threshold is chosen using cross-validated predictions on the training data, so the test set stays unseen.
-
-**Honest limitations**
-- The data is synthetic (made by code), so results look better than real life would.
-- Medians for filling missing values are calculated on the full dataset before the split (a small leak; fine for learning, should be fixed for real use).
-- Advice rules are simple if-else rules, not expert advice.
-- Real institutional data and teacher feedback are needed before using this for real students.
